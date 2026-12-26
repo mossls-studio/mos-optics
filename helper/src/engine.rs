@@ -81,7 +81,7 @@ impl SampleQuality {
 pub struct Params {
     /// Field of view in degrees (`0.0..=180.0`, clamped internally to `179.5`).
     pub fov_deg: f32,
-    /// `false` = forward barrel/dome distortion; `true` = reverse pincushion stretch.
+    /// `false` = forward inward barrel compression; `true` = reverse outward expansion (AE standard).
     pub reverse: bool,
     /// Axis defining the normalized reference radius `R`.
     pub fov_orientation: FovOrientation,
@@ -89,7 +89,8 @@ pub struct Params {
     pub center_px: [f32; 2],
     /// Scaled layer dimensions `[width, height]` in buffer pixels.
     pub layer_size_px: [f32; 2],
-    /// When `true`, preserves unit derivative at the view center (`du_src / du |_{u=0} = 1`).
+    /// When `false` (default, AE standard), preserves unit derivative at center (`du_src / du |_{u=0} = 1`).
+    /// When `true`, pins the boundary `u = 1.0 -> 1.0`.
     pub optimal_pixels: bool,
     /// Scale multiplier (`0.1..=4.0`, default `1.0`). Values `> 1.0` zoom in.
     pub scale: f32,
@@ -188,17 +189,21 @@ fn map_radius(u: f32, lut: &FrameLut) -> Option<f32> {
     let half_fov = lut.half_fov;
     let k = lut.tan_half_fov;
     if lut.reverse {
-        // Pincushion / reverse lens distortion: corners stretch out, center recedes.
+        // Reverse lens distortion (AE standard): outward expansion everywhere when optimal_pixels is false.
         let atan_val = (u * k).atan();
         let u_src = if lut.optimal_pixels {
-            atan_val / k
-        } else {
             atan_val / half_fov
+        } else {
+            atan_val / k
         };
         Some(u_src)
     } else {
-        // Forward barrel / dome distortion: center enlarges, corners pull inward.
-        let mut angle = u * half_fov;
+        // Forward lens distortion: inward barrel compression (exact inverse of reverse).
+        let mut angle = if lut.optimal_pixels {
+            u * half_fov
+        } else {
+            u * k
+        };
         let limit = FRAC_PI_2 - 1e-4;
         if angle >= limit {
             if lut.wrap_mode == WrapMode::Transparent {
@@ -206,13 +211,7 @@ fn map_radius(u: f32, lut: &FrameLut) -> Option<f32> {
             }
             angle = limit;
         }
-        let tan_val = angle.tan();
-        let u_src = if lut.optimal_pixels {
-            tan_val / half_fov
-        } else {
-            tan_val / k
-        };
-        Some(u_src)
+        Some(angle.tan() / k)
     }
 }
 
@@ -555,10 +554,12 @@ mod tests {
         let u = 0.5;
         let uf = map_radius(u, &lut_fwd).unwrap();
         let ur = map_radius(u, &lut_rev).unwrap();
-        // Forward barrel samples closer to center (magnifies interior).
-        assert!(uf < u, "expected forward u_src ({uf}) < u ({u})");
-        // Reverse pincushion samples farther from center (stretches corners).
-        assert!(ur > u, "expected reverse u_src ({ur}) > u ({u})");
+        let ur1 = map_radius(1.0, &lut_rev).unwrap();
+        // Forward barrel compresses inward (samples farther from center).
+        assert!(uf > u, "expected forward u_src ({uf}) > u ({u})");
+        // Reverse expands outward everywhere (samples closer to center, zero inward sucking).
+        assert!(ur < u, "expected reverse u_src ({ur}) < u ({u})");
+        assert!(ur1 < 1.0, "expected reverse u_src(1.0) ({ur1}) < 1.0");
         // Exact analytical inverse.
         let back = map_radius(uf, &lut_rev).unwrap();
         assert!((back - u).abs() < 1e-5, "analytical inverse mismatch: {back} vs {u}");
@@ -595,14 +596,32 @@ mod tests {
     }
 
     #[test]
-    fn optimal_pixels_has_unit_center_derivative() {
+    fn default_has_unit_center_derivative_and_optimal_pixels_pins_edge() {
         let eps = 1e-3f32;
         for reverse in [false, true] {
-            let lut = FrameLut::new(
+            let lut_default = FrameLut::new(
                 100,
                 100,
                 &Params {
-                    fov_deg: 120.0,
+                    fov_deg: 90.0,
+                    reverse,
+                    optimal_pixels: false,
+                    center_px: [50.0, 50.0],
+                    layer_size_px: [100.0, 100.0],
+                    ..Params::default()
+                },
+            );
+            let deriv = map_radius(eps, &lut_default).unwrap() / eps;
+            assert!(
+                (deriv - 1.0).abs() < 1e-3,
+                "reverse={reverse} default center derivative={deriv}"
+            );
+
+            let lut_pinned = FrameLut::new(
+                100,
+                100,
+                &Params {
+                    fov_deg: 90.0,
                     reverse,
                     optimal_pixels: true,
                     center_px: [50.0, 50.0],
@@ -610,10 +629,10 @@ mod tests {
                     ..Params::default()
                 },
             );
-            let deriv = map_radius(eps, &lut).unwrap() / eps;
+            let edge = map_radius(1.0, &lut_pinned).unwrap();
             assert!(
-                (deriv - 1.0).abs() < 1e-3,
-                "reverse={reverse} optimal_pixels derivative={deriv}"
+                (edge - 1.0).abs() < 1e-5,
+                "reverse={reverse} optimal_pixels edge={edge}"
             );
         }
     }
