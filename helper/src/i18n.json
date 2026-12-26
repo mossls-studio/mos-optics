@@ -1,0 +1,47 @@
+{
+  "category": {
+    "zh": "MOS 形变",
+    "en": "MOS Deform"
+  },
+  "name": {
+    "zh": "mos_光学补偿",
+    "en": "mos_optics"
+  },
+  "description": {
+    "zh": "光学补偿：基于视场角 (FOV) 的径向桶形/枕形镜头畸变与反向拉伸，支持水平/垂直/对角线基准、最优像素缩放、4 种边缘模式、Catmull-Rom 双三次采样与干湿混合。",
+    "en": "Optics compensation: FOV-based radial barrel/pincushion lens distortion and reverse stretch with Horizontal/Vertical/Diagonal orientation, Optimal Pixels scaling, 4 wrap modes, Catmull-Rom bicubic sampling, and dry/wet mix."
+  },
+  "groups": {
+    "镜头与边缘": { "zh": "镜头与边缘", "en": "Lens & Edge" },
+    "采样与输出": { "zh": "采样与输出", "en": "Sampling & Output" }
+  },
+  "params": {
+    "fov": { "name": { "zh": "视场角 (FOV)", "en": "Field Of View (FOV)" } },
+    "reverse": { "name": { "zh": "反转镜头扭曲", "en": "Reverse Lens Distortion" } },
+    "fov_orientation": {
+      "name": { "zh": "视场方向", "en": "FOV Orientation" },
+      "options": {
+        "zh": ["水平 (Horizontal)", "垂直 (Vertical)", "对角线 (Diagonal)"],
+        "en": ["Horizontal", "Vertical", "Diagonal"]
+      }
+    },
+    "view_center": { "name": { "zh": "视图中心", "en": "View Center" } },
+    "optimal_pixels": { "name": { "zh": "最优像素", "en": "Optimal Pixels" } },
+    "scale": { "name": { "zh": "缩放 %", "en": "Scale %" } },
+    "wrap_mode": {
+      "name": { "zh": "边缘模式", "en": "Wrap Mode" },
+      "options": {
+        "zh": ["透明边界 (Transparent)", "镜像边缘 (Mirror)", "边缘延展 (Clamp)", "平铺重复 (Repeat)"],
+        "en": ["Transparent", "Mirror", "Clamp", "Repeat"]
+      }
+    },
+    "quality": {
+      "name": { "zh": "采样质量", "en": "Quality" },
+      "options": {
+        "zh": ["双三次 Catmull-Rom (Bicubic)", "双线性 (Bilinear)"],
+        "en": ["Bicubic (Catmull-Rom)", "Bilinear"]
+      }
+    },
+    "mix": { "name": { "zh": "总体混合 %", "en": "Mix %" } }
+  }
+}
