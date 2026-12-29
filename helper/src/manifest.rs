@@ -33,14 +33,14 @@ pub fn manifest() -> serde_json::Value {
         "author": "MOSSLS",
         "description": "光学补偿：基于视场角 (FOV) 的径向桶形/枕形镜头畸变与反向拉伸，支持水平/垂直/对角线基准、最优像素缩放、4 种边缘模式、Catmull-Rom 双三次采样与干湿混合。",
         "params": [
-            {"id": "fov", "name": "视场角 (FOV)", "type": "slider", "default": 0.0, "min": 0.0, "max": 180.0, "sliderMin": 0.0, "sliderMax": 175.0, "decimals": 1},
-            {"id": "reverse", "name": "反转镜头扭曲", "type": "checkbox", "default": false},
-            {"id": "fov_orientation", "name": "视场方向", "type": "popup", "options": ["水平 (Horizontal)", "垂直 (Vertical)", "对角线 (Diagonal)"], "default": 0},
-            {"id": "view_center", "name": "视图中心", "type": "point", "default": [0.5, 0.5]},
-            {"id": "optimal_pixels", "name": "最优像素", "type": "checkbox", "default": false},
+            {"id": "fov", "name": "视场角 (FOV)", "type": "slider", "default": 0.0, "min": 0.0, "max": 180.0, "sliderMin": 0.0, "sliderMax": 175.0, "decimals": 1, "group": "镜头扭曲"},
+            {"id": "reverse", "name": "反转镜头扭曲", "type": "checkbox", "default": false, "group": "镜头扭曲"},
+            {"id": "fov_orientation", "name": "视场方向", "type": "popup", "options": ["水平 (Horizontal)", "垂直 (Vertical)", "对角线 (Diagonal)"], "default": 0, "group": "镜头扭曲"},
+            {"id": "view_center", "name": "视图中心", "type": "point", "default": [0.5, 0.5], "group": "镜头扭曲"},
+            {"id": "optimal_pixels", "name": "最优像素", "type": "checkbox", "default": false, "group": "镜头扭曲"},
 
-            {"id": "scale", "name": "缩放 %", "type": "slider", "default": 100.0, "min": 10.0, "max": 400.0, "sliderMin": 50.0, "sliderMax": 200.0, "decimals": 1, "group": "镜头与边缘"},
-            {"id": "wrap_mode", "name": "边缘模式", "type": "popup", "options": ["透明边界 (Transparent)", "镜像边缘 (Mirror)", "边缘延展 (Clamp)", "平铺重复 (Repeat)"], "default": 0, "group": "镜头与边缘"},
+            {"id": "scale", "name": "缩放 %", "type": "slider", "default": 100.0, "min": 10.0, "max": 400.0, "sliderMin": 50.0, "sliderMax": 200.0, "decimals": 1, "group": "缩放与边缘"},
+            {"id": "wrap_mode", "name": "边缘模式", "type": "popup", "options": ["透明边界 (Transparent)", "镜像边缘 (Mirror)", "边缘延展 (Clamp)", "平铺重复 (Repeat)"], "default": 0, "group": "缩放与边缘"},
 
             {"id": "quality", "name": "采样质量", "type": "popup", "options": ["双三次 Catmull-Rom (Bicubic)", "双线性 (Bilinear)"], "default": 0, "group": "采样与输出"},
             {"id": "mix", "name": "总体混合 %", "type": "slider", "default": 100.0, "min": 0.0, "max": 100.0, "decimals": 1, "group": "采样与输出"}

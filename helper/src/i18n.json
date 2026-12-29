@@ -12,7 +12,8 @@
     "en": "Optics compensation: FOV-based radial barrel/pincushion lens distortion and reverse stretch with Horizontal/Vertical/Diagonal orientation, Optimal Pixels scaling, 4 wrap modes, Catmull-Rom bicubic sampling, and dry/wet mix."
   },
   "groups": {
-    "镜头与边缘": { "zh": "镜头与边缘", "en": "Lens & Edge" },
+    "镜头扭曲": { "zh": "镜头扭曲", "en": "Lens Distortion" },
+    "缩放与边缘": { "zh": "缩放与边缘", "en": "Scale & Edge" },
     "采样与输出": { "zh": "采样与输出", "en": "Sampling & Output" }
   },
   "params": {
